@@ -249,7 +249,7 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 		}(),
 		Children: []core.Node{
 			core.Scroll{
-				NoShrink: true,
+				// NoShrink: true,
 				Style: core.Style{
 					FlexGrow: 1, FlexShrink: 1, Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
 					OverflowX: core.OverflowScroll,
@@ -264,14 +264,10 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 					}),
 					addrow,
 					core.View{
-						Style: core.Style{Direction: core.RowReverse, FlexShrink: 1, Gap: 8},
+						Style: core.Style{Direction: core.RowReverse, FlexGrow: 1, Gap: 8},
 						Children: []core.Node{
-							core.View{Style: core.Style{Width: core.Pct(20)},
-								Children: []core.Node{
-									ui.Button{Text: "Notif?", Icon: lucide.Rocket, OnPress: showNotif, TestID: "notifbtn"},
-								},
-							},
-							// core.View{Style: core.Style{FlexShrink: 0}},
+							ui.Button{Text: "Notif?", Icon: lucide.Rocket, OnPress: showNotif, TestID: "notifbtn",
+								Style: core.Style{Width: core.Pct(20)}},
 							infoshow,
 						},
 					},
