@@ -776,7 +776,6 @@ func Root(cx *core.Scope) core.Node {
 			fmt.Sprintf("Locale: %s", env.Locale()),
 			fmt.Sprintf("OS: %s", env.OS()),
 			fmt.Sprintf("OS version: %s", env.OSVersion()),
-			fmt.Sprintf("Is dark theme? %t", env.Dark()),
 		} {
 			infos = append(infos, ui.Text(s, 14, ui.Regular, colors.Text))
 		}
@@ -785,8 +784,10 @@ func Root(cx *core.Scope) core.Node {
 			OnBackPress: func() { nav.Pop(1) },
 			Children: []core.Node{
 				core.View{
-					Style:    core.Style{Margin: core.All(10)},
-					Children: infos,
+					Style: core.Style{Margin: core.All(10)},
+					Children: append(infos, ui.Textf(func() string {
+						return fmt.Sprintf("Is dark theme? %t", cx.Dark())
+					}, 14, ui.Regular, colors.Text)),
 				},
 			},
 		}, ui.NavHeader{
