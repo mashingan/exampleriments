@@ -219,6 +219,7 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 		Style: core.Style{
 			FlexGrow: 1, FlexShrink: 1, Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
 			OverflowX: core.OverflowScroll,
+			OverflowY: core.OverflowScroll,
 			// Background: core.RGB(0xffffff),
 		},
 		OnPress: func(p core.PressEvent) {
@@ -247,95 +248,114 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 			}
 		}(),
 		Children: []core.Node{
-			floating,
-			// todos,
-			ui.Text("Todos", 28, ui.Bold, func() core.Color {
-				return core.Color(core.GradientLinear)
-			}),
-			addrow,
-			core.View{
-				Style: core.Style{Direction: core.RowReverse, FlexShrink: 1, Gap: 8},
-				Children: []core.Node{
-					core.View{Style: core.Style{Width: core.Pct(20)},
-						Children: []core.Node{
-							ui.Button{Text: "Notif?", Icon: lucide.Rocket, OnPress: showNotif, TestID: "notifbtn"},
-						},
-					},
-					// core.View{Style: core.Style{FlexShrink: 0}},
-					infoshow,
+			core.Scroll{
+				NoShrink: true,
+				Style: core.Style{
+					FlexGrow: 1, FlexShrink: 1, Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
+					OverflowX: core.OverflowScroll,
+					OverflowY: core.OverflowScroll,
+					// Background: core.RGB(0xffffff),
 				},
-			},
-			selectWidgets,
-			dlg,
-			core.View{
-				Style: core.Style{Width: core.Pct(40)},
 				Children: []core.Node{
-					ui.Button{Text: "Open Dialog", OnPress: func() { dlgt.Set(true) }},
-				},
-			},
-			core.View{
-				Style: core.Style{Direction: core.Row, Gap: 10},
-				Children: []core.Node{
-					ui.Text("Setting:", 14, ui.Semibold, colors.Text),
-					settinginfo,
+					floating,
+					// todos,
+					ui.Text("Todos", 28, ui.Bold, func() core.Color {
+						return core.Color(core.GradientLinear)
+					}),
+					addrow,
 					core.View{
-						StyleFunc: func() core.Style {
-							display := core.DisplayNone
-							if urlsetting.Get() != "" {
-								display = core.DisplayFlex
-							}
-							return core.Style{Display: display}
-						},
+						Style: core.Style{Direction: core.RowReverse, FlexShrink: 1, Gap: 8},
 						Children: []core.Node{
-							ui.IconButton{Icon: lucide.Copy, Variant: ui.IconButtonGhost, OnPress: func() {
-								cx.SetClipboard(urlsetting.Get())
-							}},
+							core.View{Style: core.Style{Width: core.Pct(20)},
+								Children: []core.Node{
+									ui.Button{Text: "Notif?", Icon: lucide.Rocket, OnPress: showNotif, TestID: "notifbtn"},
+								},
+							},
+							// core.View{Style: core.Style{FlexShrink: 0}},
+							infoshow,
 						},
 					},
-				},
-			},
-			demoToast[0],
-			demoToast[1],
-			ui.Link{
-				Text: "https://example.com",
-				Href: "https://example.com",
-			},
-			todoList(cx),
-			ui.Link{
-				Text: "Go to TodoList 2",
-				OnPress: func() {
-					nav.Push("TodoList2")
-				},
-			},
-			core.View{
-				Children: []core.Node{
-					ui.Button{Text: "Show Alert Dialog", Icon: lucide.BadgeAlert,
-						Style:   core.Style{MinWidth: core.Pct(20), MaxWidth: core.Pct(50)},
-						OnPress: func() { isShowAlert.Set(true) },
+					selectWidgets,
+					dlg,
+					core.View{
+						Style: core.Style{Width: core.Pct(40)},
+						Children: []core.Node{
+							ui.Button{Text: "Open Dialog", OnPress: func() { dlgt.Set(true) }},
+						},
 					},
-					demoAlertDialog,
-				},
-			},
-			func() core.View {
-				isShowSheet := core.NewSignal(cx, false)
-				return core.View{
-					Style: core.Style{AlignItems: core.AlignCenter},
-					Children: []core.Node{
-						ui.Button{Text: "Show sheet", Icon: lucide.Sheet,
-							Style:   core.Style{MinWidth: core.Pct(20)},
-							OnPress: func() { isShowSheet.Set(true) }},
-						ui.Sheet{
-							Open:    isShowSheet.Get,
-							OnClose: func() { isShowSheet.Set(false) },
-							Children: []core.Node{
-								ui.Text("This is informational sheet, tap anywhere to close",
-									32, core.FontWeightNormal, colors.Text),
+					core.View{
+						Style: core.Style{Direction: core.Row, Gap: 10},
+						Children: []core.Node{
+							ui.Text("Setting:", 14, ui.Semibold, colors.Text),
+							settinginfo,
+							core.View{
+								StyleFunc: func() core.Style {
+									display := core.DisplayNone
+									if urlsetting.Get() != "" {
+										display = core.DisplayFlex
+									}
+									return core.Style{Display: display}
+								},
+								Children: []core.Node{
+									ui.IconButton{Icon: lucide.Copy, Variant: ui.IconButtonGhost, OnPress: func() {
+										cx.SetClipboard(urlsetting.Get())
+									}},
+								},
 							},
 						},
 					},
-				}
-			}(),
-			// ui.Spacer{},
+					demoToast[0],
+					demoToast[1],
+					ui.Link{
+						Text: "https://example.com",
+						Href: "https://example.com",
+					},
+					todoList(cx),
+					ui.Link{
+						Text: "Go to TodoList 2",
+						OnPress: func() {
+							nav.Push("TodoList2")
+						},
+					},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					core.View{
+						Children: []core.Node{
+							ui.Button{Text: "Show Alert Dialog", Icon: lucide.BadgeAlert,
+								Style:   core.Style{MinWidth: core.Pct(20), MaxWidth: core.Pct(50)},
+								OnPress: func() { isShowAlert.Set(true) },
+							},
+							demoAlertDialog,
+						},
+					},
+					func() core.View {
+						isShowSheet := core.NewSignal(cx, false)
+						return core.View{
+							Style: core.Style{AlignItems: core.AlignCenter},
+							Children: []core.Node{
+								ui.Button{Text: "Show sheet", Icon: lucide.Sheet,
+									Style:   core.Style{MinWidth: core.Pct(20)},
+									OnPress: func() { isShowSheet.Set(true) }},
+								ui.Sheet{
+									Open:    isShowSheet.Get,
+									OnClose: func() { isShowSheet.Set(false) },
+									Children: []core.Node{
+										ui.Text("This is informational sheet, tap anywhere to close",
+											32, core.FontWeightNormal, colors.Text),
+									},
+								},
+							},
+						}
+					}(),
+					// ui.Spacer{},
+				},
+			},
 		},
 	}
 }
@@ -454,6 +474,7 @@ func todoList(cx *core.Scope) core.Node {
 				Bottom: greenc.Faded(0.2),
 				Left:   greenc.Faded(0.7),
 			},
+			MinHeight: core.Pct(20),
 			Gradients: []core.Gradient{
 				{
 					Kind:     core.GradientLinear,
@@ -714,8 +735,17 @@ func Root(cx *core.Scope) core.Node {
 		slog.Debug("Root:stack", "route", route)
 		switch route {
 		case "Main":
+			style := core.Style{
+				Overflow: core.OverflowScroll,
+			}
+			if cx.Env().OS() == core.OSWeb {
+				style.Borders = core.All(2)
+				style.BorderColor = core.RGB(0x00000).Faded(0.2)
+				style.MaxWidth = core.Pt(1280)
+				style.MaxHeight = core.Pt(720)
+			}
 			return ui.NavPage(cx, base.NavPage{
-				Style: core.Style{Overflow: core.OverflowScroll},
+				Style: style,
 				Title: "Main Page",
 				Children: []core.Node{
 					mainPage(cx, nav, urlsetting),
