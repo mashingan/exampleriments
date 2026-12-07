@@ -313,7 +313,10 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 							nav.Push("TodoList2")
 						},
 					},
-					ui.Link{Text: "Dummy to fill the screen for scroll"},
+					ui.Link{
+						Text:    "Load webview from setting",
+						OnPress: func() { nav.Push("Webview") },
+					},
 					ui.Link{Text: "Dummy to fill the screen for scroll"},
 					ui.Link{Text: "Dummy to fill the screen for scroll"},
 					ui.Link{Text: "Dummy to fill the screen for scroll"},
@@ -723,6 +726,27 @@ func settingInfo(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]
 
 }
 
+func loadWebview(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]) base.NavPage {
+	return ui.NavPage(cx, base.NavPage{
+		Title: fmt.Sprintf("Web: %s", url.Get()),
+		Children: []core.Node{
+			core.View{
+				Style: core.Style{Direction: core.Row, Gap: 16, Padding: core.All(10), Height: core.Pct(90)},
+				Children: []core.Node{
+					core.WebView{
+						Style:  core.Style{FlexGrow: 1},
+						Source: core.WebSrc(url.Get()),
+					},
+				},
+			},
+		},
+	}, ui.NavHeader{
+		OnBack:   func() { nav.Pop(1) },
+		Trailing: []core.Node{switchThemeButton(cx)},
+	})
+
+}
+
 func Root(cx *core.Scope) core.Node {
 	nav := base.NewNav(cx, "Main", "Front")
 	urlsetting := core.NewSignal(cx, "")
@@ -734,11 +758,17 @@ func Root(cx *core.Scope) core.Node {
 			style := core.Style{
 				Overflow: core.OverflowScroll,
 			}
-			if cx.Env().OS() == core.OSWeb {
+			switch cx.Env().OS() {
+			case core.OSWeb:
 				style.Borders = core.All(2)
 				style.BorderColor = core.RGB(0x00000).Faded(0.2)
 				style.MaxWidth = core.Pt(1280)
 				style.MaxHeight = core.Pt(720)
+			case core.OSWindows, core.OSMacOS:
+				// style.MinWidth = core.Pt(480)
+				// style.MinWidth = core.Pt(720)
+				// style.MaxWidth = core.Pt(1280)
+				// style.MaxHeight = core.Pt(720)
 			}
 			return ui.NavPage(cx, base.NavPage{
 				Style: style,
@@ -766,6 +796,8 @@ func Root(cx *core.Scope) core.Node {
 			return settingInfo(cx, nav, urlsetting)
 		case "TodoList2":
 			return todoList2(cx, nav)
+		case "Webview":
+			return loadWebview(cx, nav, urlsetting)
 		}
 		colors := ui.ColorsOf(cx)
 		infos := []core.Node{}
