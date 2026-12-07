@@ -217,7 +217,7 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 	// link2visit := core.NewSignal(cx, "")
 	return core.View{
 		Style: core.Style{
-			FlexGrow: 1, FlexShrink: 1, Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
+			FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
 			OverflowX: core.OverflowScroll,
 			OverflowY: core.OverflowScroll,
 			// Background: core.RGB(0xffffff),
@@ -251,7 +251,7 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 			core.Scroll{
 				// NoShrink: true,
 				Style: core.Style{
-					FlexGrow: 1, FlexShrink: 1, Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
+					FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
 					OverflowX: core.OverflowScroll,
 					OverflowY: core.OverflowScroll,
 					// Background: core.RGB(0xffffff),
@@ -525,7 +525,7 @@ func todoList(cx *core.Scope) core.Node {
 							setDone(item.id, checked)
 						},
 						Text:  item.action,
-						Style: core.Style{FlexGrow: 1, FlexShrink: 1},
+						Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1)},
 					},
 					ui.IconButton{
 						Icon: lucide.Trash,
@@ -647,7 +647,7 @@ func todoList2(cx *core.Scope, nav *base.Nav[string]) base.NavPage {
 		Title: "Todo Example",
 		Children: []core.Node{
 			core.View{
-				Style: core.Style{FlexGrow: 1, FlexShrink: 1, Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16},
+				Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16},
 				StyleFunc: func() core.Style {
 					return core.Style{Background: colors.Background()}
 				},
@@ -682,7 +682,7 @@ func todoList2(cx *core.Scope, nav *base.Nav[string]) base.NavPage {
 										OnChange: func(done bool) { setDone(it.id, done) },
 										Text:     it.text,
 										TestID:   fmt.Sprintf("todo-%d", it.id),
-										Style:    core.Style{FlexGrow: 1, FlexShrink: 1},
+										Style:    core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1)},
 									},
 									ui.IconButton{Icon: lucide.Trash, Label: "Delete", Variant: ui.IconButtonGhost,
 										TestID: fmt.Sprintf("delete-%d", it.id), OnPress: func() { remove(it.id) }},
@@ -702,7 +702,10 @@ func settingInfo(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]
 		Title: "Setting",
 		Children: []core.Node{
 			core.View{
-				Style: core.Style{Direction: core.Row, Gap: 16, Padding: core.All(10), Height: core.Pct(10)},
+				Style: core.Style{
+					Direction: core.Row, FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24),
+					PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
+				},
 				Children: []core.Node{
 					ui.Input{
 						Style:       core.Style{FlexGrow: 1},
