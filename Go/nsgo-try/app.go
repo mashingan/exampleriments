@@ -171,11 +171,15 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 					floathidden.Set(false)
 				})
 			}
+			pos := float32(15)
+			if cx.Env().Desktop() {
+				pos = 5
+			}
 			return core.Style{
 				// Animated: &core.AnimatedStyle{Opacity: fade},
 				Position: core.Absolute,
-				Top:      core.Pct(5),
-				Right:    core.Pct(5),
+				Top:      core.Pct(pos),
+				Right:    core.Pct(pos),
 				ZIndex:   99,
 				Display:  display,
 			}
@@ -251,16 +255,16 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 			}
 		}(),
 		Children: []core.Node{
+			floating,
 			core.Scroll{
 				// NoShrink: true,
 				Style: core.Style{
-					FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
-					OverflowX: core.OverflowScroll,
-					OverflowY: core.OverflowScroll,
+					FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(10), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
+					// OverflowX: core.OverflowScroll,
+					// OverflowY: core.OverflowScroll,
 					// Background: core.RGB(0xffffff),
 				},
 				Children: []core.Node{
-					floating,
 					// todos,
 					ui.Text("Todos", 28, ui.Bold, func() core.Color {
 						return core.Color(core.GradientLinear)
@@ -743,7 +747,9 @@ func loadWebview(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]
 				},
 				Children: []core.Node{
 					core.WebView{
-						Style:      core.Style{FlexGrow: 1},
+						Style: core.Style{FlexGrow: 1,
+							Padding:    core.Edges{Top: 20},
+							PaddingEnv: core.EnvAll(core.EnvSafeArea)},
 						SourceFunc: func() core.WebSource { return core.WebSrc(url.Get()) },
 						// Source: core.WebSrc(url.Get()),
 					},
