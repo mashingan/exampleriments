@@ -217,7 +217,10 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 	// link2visit := core.NewSignal(cx, "")
 	return core.View{
 		Style: core.Style{
-			FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
+			FlexGrow: 1, FlexShrink: core.Shrink(1),
+			Padding:    core.Edges{Top: 15},
+			PaddingEnv: core.EnvAll(core.EnvSafeArea),
+			// Gap: 16,
 			OverflowX: core.OverflowScroll,
 			OverflowY: core.OverflowScroll,
 			// Background: core.RGB(0xffffff),
@@ -731,21 +734,36 @@ func settingInfo(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]
 
 func loadWebview(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]) base.NavPage {
 	return ui.NavPage(cx, base.NavPage{
-		Title: fmt.Sprintf("Web: %s", url.Get()),
+		// Title: fmt.Sprintf("URL: %s", url.Get()),
 		Children: []core.Node{
 			core.View{
-				Style: core.Style{Direction: core.Row, Gap: 16, Padding: core.All(10), Height: core.Pct(90)},
+				Style: core.Style{Gap: 16,
+					Padding: core.Edges{Top: 10},
+					Height:  core.Pct(90),
+				},
 				Children: []core.Node{
 					core.WebView{
-						Style:  core.Style{FlexGrow: 1},
-						Source: core.WebSrc(url.Get()),
+						Style:      core.Style{FlexGrow: 1},
+						SourceFunc: func() core.WebSource { return core.WebSrc(url.Get()) },
+						// Source: core.WebSrc(url.Get()),
 					},
 				},
 			},
 		},
 	}, ui.NavHeader{
-		OnBack:   func() { nav.Pop(1) },
-		Trailing: []core.Node{switchThemeButton(cx)},
+		OnBack: func() { nav.Pop(1) },
+		// Leading: []core.Node{
+		// 	ui.IconButton{Icon: lucide.Globe, Variant: ui.IconButtonRaised, Label: "URL"},
+		// },
+		Trailing: []core.Node{
+			ui.Input{
+				Style: core.Style{FlexGrow: 1},
+				OnSubmit: func(text string) {
+					url.Set(text)
+				},
+			},
+			switchThemeButton(cx),
+		},
 	})
 
 }
