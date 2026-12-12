@@ -846,7 +846,8 @@ func Root(cx *core.Scope) core.Node {
 			OnBackPress: func() { nav.Pop(1) },
 			Children: []core.Node{
 				core.View{
-					Style: core.Style{Margin: core.All(10)},
+					Style: core.Style{Margin: core.All(10),
+						PaddingEnv: core.EnvAll(core.EnvSafeArea)},
 					Children: append(infos, ui.Textf(func() string {
 						return fmt.Sprintf("Is dark theme? %t", cx.Dark())
 					}, 14, ui.Regular, colors.Text)),
