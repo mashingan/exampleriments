@@ -773,14 +773,21 @@ func loadWebview(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]
 		url.Set(wn.URL)
 		urlview.Set(wn.URL)
 	}
+	paddingstyle := core.Style{}
+	if !cx.Env().Desktop() {
+		paddingstyle = core.Style{
+			Padding:    core.Edges{Top: 30},
+			PaddingEnv: core.EnvAll(core.EnvSafeArea),
+		}
+	}
 	return ui.NavPage(cx, base.NavPage{
 		// Title: fmt.Sprintf("URL: %s", url.Get()),
+		Style:       paddingstyle,
 		OnBackPress: onback,
 		Children: []core.Node{
 			core.View{
 				Style: core.Style{Gap: 16,
-					Padding: core.Edges{Top: 10},
-					Height:  core.Pct(90),
+					Height: core.Pct(100),
 				},
 				Children: []core.Node{
 					core.WebView{
