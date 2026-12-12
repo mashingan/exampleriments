@@ -171,7 +171,7 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 					floathidden.Set(false)
 				})
 			}
-			pos := float32(15)
+			pos := float32(10)
 			if cx.Env().Desktop() {
 				pos = 5
 			}
@@ -222,7 +222,7 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 	return core.View{
 		Style: core.Style{
 			FlexGrow: 1, FlexShrink: core.Shrink(1),
-			Padding:    core.Edges{Top: 15},
+			// Padding:    core.Edges{Top: 15},
 			PaddingEnv: core.EnvAll(core.EnvSafeArea),
 			// Gap: 16,
 			OverflowX: core.OverflowScroll,
@@ -259,7 +259,9 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 			core.Scroll{
 				// NoShrink: true,
 				Style: core.Style{
-					FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(10), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
+					FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(10),
+					// PaddingEnv: core.EnvAll(core.EnvSafeArea),
+					Gap: 16,
 					// OverflowX: core.OverflowScroll,
 					// OverflowY: core.OverflowScroll,
 					// Background: core.RGB(0xffffff),
@@ -731,6 +733,7 @@ func settingInfo(cx *core.Scope, nav *base.Nav[string], url *core.Signal[string]
 			},
 		},
 	}, ui.NavHeader{
+		OnBack:   func() { nav.Pop(1) },
 		Trailing: []core.Node{switchThemeButton(cx)},
 	})
 
