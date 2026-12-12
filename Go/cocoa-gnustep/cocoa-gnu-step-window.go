@@ -27,7 +27,19 @@ const (
 	gnustep     = "gnustep-base-1_31.dll"
 	gnubase     = "gnustep-corebase-0.dll"
 	objcdll     = "objc.dll"
+	mingwbase   = "d:/Installer/mingw64/bin"
 )
+
+var gsguideps = []string{
+	"libgcc_s_seh-1.dll",
+	"libstdc++-6.dll",
+	"libgif-7.dll",
+	"libjpeg-8.dll",
+	"libpng16-16.dll",
+	"libicuuc78.dll",
+	"libtiff-6.dll",
+	"gnustep-gui-0.dll",
+}
 
 func main() {
 	runtime.LockOSThread()
@@ -57,72 +69,79 @@ func main() {
 	}
 	stepbase := stepBaseLoad.Handle()
 	_ = stepbase
+	for _, dll := range gsguideps {
+		slog.Info(dll)
+		b := windows.NewLazyDLL(filepath.Join(mingwbase, dll))
+		if err := b.Load(); err != nil {
+			slog.Error("new lazy gsgui", "error", err, "dll", b, "name", dll)
+		}
+	}
 	type (
 		Class = uintptr
 		ID    = uintptr
 		SEL   = uintptr
+		IMP   = uintptr
 	)
 	var (
-		objc_getClass    func(name string) Class
-		sel_registerName func(name string) SEL
-		objc_msgSend     func(obj ID, cmd SEL, args ...any) ID
-		NSLog            func(format ID, args ...any)
+		objc_getClass          func(name string) Class
+		sel_registerName       func(name string) SEL
+		objc_msgSend           func(obj ID, cmd SEL, args ...any) ID
+		NSLog                  func(format ID, args ...any)
+		objc_allocateClassPair func(superClass Class, name string, extraBytes uintptr) Class
+		class_addMethod        func(class Class, name SEL, imp IMP, types string) bool
+		objc_registerClassPair func(class Class)
 	)
 	purego.RegisterLibFunc(&objc_getClass, objc, "objc_getClass")
 	purego.RegisterLibFunc(&sel_registerName, objc, "sel_registerName")
 	purego.RegisterLibFunc(&objc_msgSend, objc, "objc_msgSend")
 	purego.RegisterLibFunc(&NSLog, gnustep, "NSLog")
-	// nsapp := objc_msgSend(objc_getClass("NSApplication"), sel_registerName("sharedApplication"))
-	// objc_msgSend(nsapp, sel_registerName("setActivationPolicy:"), NSApplicationActivationPolicyRegular)
+	purego.RegisterLibFunc(&objc_allocateClassPair, objc, "objc_allocateClassPair")
+	purego.RegisterLibFunc(&class_addMethod, objc, "class_addMethod")
+	purego.RegisterLibFunc(&objc_registerClassPair, objc, "objc_registerClassPair")
+	nsapp := objc_msgSend(objc_getClass("NSApplication"), sel_registerName("sharedApplication"))
+	objc_msgSend(nsapp, sel_registerName("setActivationPolicy:"), NSApplicationActivationPolicyRegular)
 	utf8str := sel_registerName("stringWithUTF8String:")
 	nsStrCls := objc_getClass("NSString")
 	wtitle := objc_msgSend(nsStrCls, utf8str, "Hello world 異世界!")
 	fmts := objc_msgSend(nsStrCls, utf8str, "this is from windows: %@")
+	NSLog(wtitle)
 	NSLog(fmts, wtitle)
 
-	// nsApp := objc.ID(objc.GetClass("NSApplication")).Send(objc.RegisterName("sharedApplication"))
-	// nsApp.Send(objc.RegisterName("setActivationPolicy:"), NSApplicationActivationPolicyRegular)
-	// allocSEL := objc.RegisterName("alloc")
-	// wnd := objc.ID(objc.GetClass("NSWindow")).Send(allocSEL)
-	// styleMask := NSWindowStyleMaskClosable | NSWindowStyleMaskTitled
-	// wnd = wnd.Send(objc.RegisterName("initWithContentRect:styleMask:backing:defer:"),
-	// 	NSMakeRect(0, 0, 320, 240),
-	// 	styleMask,
-	// 	NSBackingStoreBuffered,
-	// 	false,
-	// )
+	allocSEL := sel_registerName("alloc")
+	wnd := objc_msgSend(objc_getClass("NSWindow"), allocSEL)
+	styleMask := NSWindowStyleMaskClosable | NSWindowStyleMaskTitled
+	wnd = objc_msgSend(wnd, sel_registerName("initWithContentRect:styleMask:backing:defer:"),
+		NSMakeRect(0, 0, 320, 240),
+		styleMask,
+		NSBackingStoreBuffered,
+		false,
+	)
+	appDlgt := objc_allocateClassPair(objc_getClass("NSObject"), "AppDelegate", 0)
+	terminateImp := func(self ID, _cmd SEL) uintptr {
+		return 1
+	}
+	if !class_addMethod(appDlgt, sel_registerName("applicationShouldTerminateAfterLastWindowClosed:"),
+		purego.NewCallback(terminateImp), "C@:@") {
+		NSLog(objc_msgSend(nsStrCls, utf8str, "cannot add delegate method"))
+	}
+	objc_registerClassPair(appDlgt)
+	delegate := objc_msgSend(appDlgt, allocSEL)
+	delegate = objc_msgSend(delegate, sel_registerName("init"))
+	objc_msgSend(nsapp, sel_registerName("setDelegate:"), delegate)
+	objc_msgSend(wnd, sel_registerName("setTitle:"), wtitle)
+	objc_msgSend(wnd, sel_registerName("makeKeyAndOrderFront:"), 0)
+	objc_msgSend(wnd, sel_registerName("center"))
+	hellogo := objc_msgSend(objc_getClass("NSString"), utf8str, "Hello from Go!")
+	label := objc_msgSend(objc_getClass("NSTextField"), sel_registerName("labelWithString:"), hellogo)
+	objc_msgSend(label, sel_registerName("setFrame:"), NSMakeRect(20, 180, 280, 24))
+	contentView := objc_msgSend(wnd, sel_registerName("contentView"))
+	objc_msgSend(contentView, sel_registerName("addSubview:"), label)
 
-	// delegate, err := objc.RegisterClass("AppDelegate", objc.GetClass("NSObject"), nil, nil,
-	// 	[]objc.MethodDef{
-	// 		{
-	// 			Cmd: objc.RegisterName("applicationShouldTerminateAfterLastWindowClosed:"),
-	// 			Fn: func(self objc.ID, _cmd objc.SEL) bool {
-	// 				return true
+	objc_msgSend(nsapp, sel_registerName("activateIgnoringOtherApps:"), true)
+	NSLog(objc_msgSend(nsStrCls, utf8str, "ready to run"))
+	objc_msgSend(nsapp, sel_registerName("run"))
+	NSLog(objc_msgSend(nsStrCls, utf8str, "why not running?"))
 
-	// 			},
-	// 		},
-	// 	})
-	// if err != nil {
-	// 	slog.Error("Register class", "error", err)
-	// 	return
-	// }
-	// delegateId := objc.ID(delegate).Send(allocSEL)
-	// nsApp.Send(objc.RegisterName("setDelegate:"), delegateId)
-
-	// utf8str := objc.RegisterName("stringWithUTF8String:")
-	// wtitle := objc.ID(objc.GetClass("NSString")).Send(utf8str, title)
-	// wnd.Send(objc.RegisterName("setTitle:"), wtitle)
-	// wnd.Send(objc.RegisterName("makeKeyAndOrderFront:"), objc.ID(0))
-	// wnd.Send(objc.RegisterName("center"))
-
-	// hellogo := objc.ID(objc.GetClass("NSString")).Send(utf8str)
-	// label := objc.ID(objc.GetClass("NSTextField")).Send(objc.RegisterName("labelWithString:"), hellogo)
-	// label.Send(objc.RegisterName("setFrame:"), NSMakeRect(20, 180, 280, 24))
-	// contentView := wnd.Send(objc.RegisterName("contentView"))
-	// contentView.Send(objc.RegisterName("addSubView:"), label)
-
-	// nsApp.Send(objc.RegisterName("activateIgnoringOtherApps:"), true)
-	// nsApp.Send(objc.RegisterName("run"))
 }
 
 type NSPoint struct {
