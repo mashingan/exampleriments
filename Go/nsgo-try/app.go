@@ -916,10 +916,16 @@ gantt
 		Title: "View Diagram",
 		Children: []core.Node{
 			core.Scroll{
-				Style: core.Style{FlexGrow: 1},
+				Style: core.Style{
+					FlexGrow:   1,
+					Padding:    core.All(10),
+					PaddingEnv: core.EnvAll(core.EnvSafeArea),
+					Gap:        16,
+					Height:     core.Pct(100),
+				},
 				Children: []core.Node{
 					core.View{
-						Style: core.Style{Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea)},
+						// Style: core.Style{Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea)},
 						Children: []core.Node{
 							ui.TextView{Markdown: docs, Selectable: true, Plugins: rich.Plugins()},
 						},
