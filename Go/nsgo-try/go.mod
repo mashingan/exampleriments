@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/nsgo-dev/nsgo v0.6.0
-	github.com/nsgo-dev/nsgo-rich v0.0.0-20261210142350-f3067ab537b2
+	github.com/nsgo-dev/nsgo-rich v0.0.0-20261214071954-8e6009649172
 )
 
 require (

@@ -320,16 +320,23 @@ func mainPage(cx *core.Scope, nav *base.Nav[string], urlsetting *core.Signal[str
 					ui.Link{
 						Text: "Go to TodoList 2",
 						OnPress: func() {
+							slog.Debug("front:onback", "routes", nav.Routes())
 							nav.Push("TodoList2")
 						},
 					},
 					ui.Link{
-						Text:    "Load webview from setting",
-						OnPress: func() { nav.Push("Webview") },
+						Text: "Load webview from setting",
+						OnPress: func() {
+							slog.Debug("front:onback", "routes", nav.Routes())
+							nav.Push("Webview")
+						},
 					},
 					ui.Link{
-						Text:    "View rich markdown renderer and mermaid",
-						OnPress: func() { nav.Push("Diagram") },
+						Text: "View rich markdown renderer and mermaid",
+						OnPress: func() {
+							slog.Debug("front:onback", "routes", nav.Routes())
+							nav.Push("Diagram")
+						},
 					},
 					ui.Link{Text: "Dummy to fill the screen for scroll"},
 					ui.Link{Text: "Dummy to fill the screen for scroll"},
@@ -934,7 +941,10 @@ gantt
 			},
 		},
 	}, ui.NavHeader{
-		OnBack:   func() { nav.Pop(1) },
+		OnBack: func() {
+			slog.Debug("front:onback", "routes", nav.Routes())
+			nav.Pop(1)
+		},
 		Trailing: []core.Node{switchThemeButton(cx)},
 	})
 
@@ -980,7 +990,10 @@ func Root(cx *core.Scope) core.Node {
 								Icon:     lucide.SunMoon,
 								OnSelect: switchTheme(cx),
 							},
-							ui.MenuItem{Text: "Front", Icon: lucide.House, OnSelect: func() { nav.Push("Front") }},
+							ui.MenuItem{Text: "Front", Icon: lucide.House, OnSelect: func() {
+								slog.Debug("front:onback", "routes", nav.Routes())
+								nav.Push("Front")
+							}},
 						},
 					},
 				},
@@ -1007,8 +1020,11 @@ func Root(cx *core.Scope) core.Node {
 			infos = append(infos, ui.Text(s, 14, ui.Regular, colors.Text))
 		}
 		return ui.NavPage(cx, base.NavPage{
-			Title:       "Front base",
-			OnBackPress: func() { nav.Pop(1) },
+			Title: "Front base",
+			OnBackPress: func() {
+				slog.Debug("front:onback", "routes", nav.Routes())
+				nav.Pop(1)
+			},
 			Children: []core.Node{
 				core.View{
 					Style: core.Style{Margin: core.All(10),
@@ -1019,7 +1035,10 @@ func Root(cx *core.Scope) core.Node {
 				},
 			},
 		}, ui.NavHeader{
-			OnBack:    func() { nav.Pop(1) },
+			OnBack: func() {
+				slog.Debug("front:onback", "routes", nav.Routes())
+				nav.Pop(1)
+			},
 			BackLabel: "Main",
 			Trailing: []core.Node{
 				switchThemeButton(cx),
@@ -1045,4 +1064,7 @@ func switchThemeButton(cx *core.Scope) core.Node {
 	}
 }
 
-func main() { nsgo.Run(Root) }
+func main() {
+	slog.SetLogLoggerLevel(slog.LevelDebug)
+	nsgo.Run(Root)
+}
