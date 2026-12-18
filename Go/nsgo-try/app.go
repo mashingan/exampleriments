@@ -937,13 +937,46 @@ gantt
 	})
 
 }
+func defaultFront(cx *core.Scope, nav *base.Nav[string]) base.NavPage {
+
+		colors := ui.ColorsOf(cx)
+		infos := []core.Node{}
+		env := cx.Env()
+		for _, s := range []string{
+			fmt.Sprintf("Is desktop: %t", env.Desktop()),
+			fmt.Sprintf("Device name: %s", env.DeviceName()),
+			fmt.Sprintf("Device model: %s", env.DeviceModel()),
+			fmt.Sprintf("Locale: %s", env.Locale()),
+			fmt.Sprintf("OS: %s", env.OS()),
+			fmt.Sprintf("OS version: %s", env.OSVersion()),
+		} {
+			infos = append(infos, ui.Text(s, 14, ui.Regular, colors.Text))
+		}
+		return ui.NavPage(cx, base.NavPage{
+			Title:       "Front base",
+			OnBackPress: func() { nav.Pop(1) },
+			Children: []core.Node{
+				core.View{
+					Style: core.Style{Margin: core.All(10),
+						PaddingEnv: core.EnvAll(core.EnvSafeArea)},
+					Children: append(infos, ui.Textf(func() string {
+						return fmt.Sprintf("Is dark theme? %t", cx.Dark())
+					}, 14, ui.Regular, colors.Text)),
+				},
+			},
+		}, ui.NavHeader{
+			OnBack:    func() { nav.Pop(1) },
+			BackLabel: "Main",
+			Trailing: []core.Node{
+				switchThemeButton(cx),
+			},
+		})
+}
 
 func Root(cx *core.Scope) core.Node {
 	nav := base.NewNav(cx, "Main", "Front")
 	urlsetting := core.NewSignal(cx, "")
-	env := cx.Env()
 	return nav.Stack(core.Style{FlexGrow: 1}, func(cx *core.Scope, route string, depth func() int) base.NavPage {
-		slog.Debug("Root:stack", "route", route)
 		switch route {
 		case "Main":
 			style := core.Style{
@@ -992,37 +1025,7 @@ func Root(cx *core.Scope) core.Node {
 		case "Diagram":
 			return loadDiagram(cx, nav)
 		}
-		colors := ui.ColorsOf(cx)
-		infos := []core.Node{}
-		for _, s := range []string{
-			fmt.Sprintf("Is desktop: %t", env.Desktop()),
-			fmt.Sprintf("Device name: %s", env.DeviceName()),
-			fmt.Sprintf("Device model: %s", env.DeviceModel()),
-			fmt.Sprintf("Locale: %s", env.Locale()),
-			fmt.Sprintf("OS: %s", env.OS()),
-			fmt.Sprintf("OS version: %s", env.OSVersion()),
-		} {
-			infos = append(infos, ui.Text(s, 14, ui.Regular, colors.Text))
-		}
-		return ui.NavPage(cx, base.NavPage{
-			Title:       "Front base",
-			OnBackPress: func() { nav.Pop(1) },
-			Children: []core.Node{
-				core.View{
-					Style: core.Style{Margin: core.All(10),
-						PaddingEnv: core.EnvAll(core.EnvSafeArea)},
-					Children: append(infos, ui.Textf(func() string {
-						return fmt.Sprintf("Is dark theme? %t", cx.Dark())
-					}, 14, ui.Regular, colors.Text)),
-				},
-			},
-		}, ui.NavHeader{
-			OnBack:    func() { nav.Pop(1) },
-			BackLabel: "Main",
-			Trailing: []core.Node{
-				switchThemeButton(cx),
-			},
-		})
+		return defaultFront(cx, nav)
 	})
 }
 
