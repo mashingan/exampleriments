@@ -18,7 +18,7 @@ dev:
   # native: this machine's backend; web: the browser; ios: a connected iPhone; ios_simulator; android: a connected device or emulator.
   target: native
   # true, the default, rebuilds and restarts on save; false runs once and exits with the app.
-  hot_reload: true
+  # hot_reload: true
 
 build:
   output: dist
@@ -26,4 +26,10 @@ build:
   open: false
   targets: [macos_arm64, windows_x64, ios_simulator, android_arm64, web]
 
-android: {permissions: [POST_NOTIFICATIONS]}
+android: {permissions: [POST_NOTIFICATIONS, CAMERA]}
+apple: {
+  info: {
+    NSCameraUsageDescriptions
+  },
+
+}
