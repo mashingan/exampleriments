@@ -29,14 +29,19 @@ func cameraPreview(cx *core.Scope, nav *base.Nav[string]) base.NavPage {
 		if len(d) > 0 {
 			did = d[0]
 		}
-		stop = camera.Frames(cx, camera.Options{
+		options := camera.Options{
 			Device: did.ID,
 			Facing: did.Facing,
 			Width:  1280,
 			Height: 720,
 			FPS:    30,
 			Format: camera.FormatRGBA,
-		}, func(f camera.Frame) {
+		}
+		envos := cx.Env().OS()
+		if envos == core.OSAndroid || envos == core.OSIOS {
+			options.Facing = camera.FacingFront
+		}
+		stop = camera.Frames(cx, options, func(f camera.Frame) {
 			cx.Post(func() {
 				src := f.PlaneBytes(0)
 				for i := range y {
