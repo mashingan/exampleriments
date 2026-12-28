@@ -10,67 +10,63 @@ import (
 	"github.com/nsgo-dev/nsgo/ui"
 )
 
-// func cameraPreview(cx *core.Scope, nav *base.Nav[string]) base.NavPage {
-// 	const thisF = "cameraPreview"
-// 	slog.Debug(thisF, "permissions", core.Permissions())
-// 	return ui.NavPage(cx, base.NavPage{
-// 		Title: "Camera",
-// 		Children: []core.Node{
-// 			core.View{
-// 				Style: core.Style{
-// 					Direction: core.Row, FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24),
-// 					PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
-// 				},
-// 				Children: []core.Node{
-// 					core.CameraPreview{
-// 						Style:    core.Style{Height: core.Pct(100)},
-// 						Mirrored: true,
-// 						OnError: func(err error) {
-// 							slog.Error(thisF, "error", err)
-// 						},
-// 					},
-// 				},
-// 			},
-// 		},
-// 	}, ui.NavHeader{
-// 		OnBack:   func() { nav.Pop(1) },
-// 		Trailing: []core.Node{switchThemeButton(cx)},
-// 	})
-
-// }
-
 func cameraPreview(cx *core.Scope, nav *base.Nav[string]) base.NavPage {
 	const thisF = "cameraPreview"
-	slog.Debug(thisF, "permissions", core.Permissions())
-	fr := core.NewSignalFunc(cx, camera.Frame{}, nil)
-	stop := camera.Frames(cx, camera.Options{
-		Facing: camera.FacingFront,
-		Width:  1280,
-		Height: 720,
-		FPS:    30,
-		Format: camera.FormatRGBA,
-	}, func(f camera.Frame) {
-		fr.Set(f)
-	}, func(err error) {
+	slog.Debug(thisF, "permissions", core.Permissions(), "stream-supported", camera.Supported(cx))
+	var (
+		did  camera.Device
+		stop func()
+	)
+	x, y := 1280, 720
+	pixels := image.NewRGBA(image.Rect(0, 0, x, y))
+	version := core.NewSignal(cx, 0)
+	camera.Devices(cx, func(d []camera.Device, err error) {
 		if err != nil {
-			slog.Error(thisF, "error", err)
+			slog.Error(thisF, "error-devices", err)
+			return
 		}
+		slog.Debug(thisF, "devices", d)
+		if len(d) > 0 {
+			did = d[0]
+		}
+		stop = camera.Frames(cx, camera.Options{
+			Device: did.ID,
+			Facing: did.Facing,
+			Width:  1280,
+			Height: 720,
+			FPS:    30,
+			Format: camera.FormatRGBA,
+		}, func(f camera.Frame) {
+			cx.Post(func() {
+				src := f.PlaneBytes(0)
+				for i := range y {
+					copy(pixels.Pix[i*pixels.Stride:i*pixels.Stride+x*4],
+						src[i*f.Stride:i*f.Stride+x*4])
+				}
+				version.Set(version.Get() + 1)
+			})
+		}, func(err error) {
+			if err != nil {
+				slog.Error(thisF, "error", err)
+			}
+		})
 	})
+	if stop != nil {
+		slog.Debug(thisF, "stop", "run here")
+		defer stop()
+	}
 	return ui.NavPage(cx, base.NavPage{
 		Title: "Camera",
 		Children: []core.Node{
-			core.View{
-				Style: core.Style{
-					Direction: core.Row, FlexGrow: 1, FlexShrink: core.Shrink(1), Padding: core.All(24),
-					PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 16,
-				},
+			core.Scroll{
 				Children: []core.Node{
-					core.Canvas{
-						Style: core.Style{Height: core.Pct(100)},
-						Draw: func(d *core.Drawing, size core.Size) {
-							f := fr.Get()
-							img := &image.RGBA{Pix: f.PlaneBytes(0), Rect: image.Rect(0, 0, int(size.Width), int(size.Height))}
-							d.DrawImage(core.ImageSource{Pixels: img}, 0, 0)
+					core.Image{
+						ResizeMode: core.Cover,
+						SourceFunc: func() core.ImageSource {
+							return core.ImageSource{
+								Pixels:  pixels,
+								Version: uint64(version.Get()),
+							}
 						},
 					},
 				},
