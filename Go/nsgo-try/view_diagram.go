@@ -1,8 +1,13 @@
 package main
 
 import (
-	rich "github.com/nsgo-dev/nsgo-rich"
+	"fmt"
+	"time"
+
+	"github.com/nsgo-dev/nsgo-rich/diagram"
+	"github.com/nsgo-dev/nsgo-rich/formula"
 	"github.com/nsgo-dev/nsgo/base"
+	"github.com/nsgo-dev/nsgo/base/textview"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/ui"
 )
@@ -17,22 +22,18 @@ $$
 x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 $$
 
-` +
-		"```mermaid" + `
----
-config
-	gantt:
-		topAxis: true
----
+`
+	const mermaid = `
 gantt
 	title Website Redesign Project
 	dateFormat YYYY-MM-DD
-	axisFormat %d/%m
+	%%%%axisFormat %%d/%%m
+	tickInterval 1hour
 	excludes weekends
 
 	section Discovery
-		Stakeholder interviews :done, interviews, 2024-01-08, 5d
-		Competitive analysis   :done, analysis, 2024-01-10, 4d
+		Stakeholder interviews :done, interviews, %s, 5d
+		Competitive analysis   :done, analysis, %s, 4d
 
 	section Design
 		Wireframes             :active, wireframes, after interviews, 7d
@@ -47,7 +48,16 @@ gantt
 	section Launch
 		QA testing             :qa, after frontend content, 5d
 		Go live                :milestone, after qa, 0d
-` + "```\n"
+`
+	const (
+		yyyymmdd = "2006-01-02"
+		diffday  = -30
+		day      = 24 * time.Hour
+		nextdiff = 2
+	)
+	now := time.Now()
+	start := now.Add(diffday * day)
+	mmd := fmt.Sprintf(mermaid, start.Format(yyyymmdd), start.Add(nextdiff*day).Format(yyyymmdd))
 	// 		"```mermaid" + `
 	// gantt
 	//     dateFormat  YYYY-MM-DD
@@ -83,20 +93,31 @@ gantt
 	return ui.NavPage(cx, base.NavPage{
 		Title: "View Diagram",
 		Children: []core.Node{
-			core.Scroll{
-				Style: core.Style{Height: core.Pct(100)},
+			core.View{
+				Style: core.Style{
+					FlexGrow:   1,
+					PaddingEnv: core.EnvAll(core.EnvSafeArea),
+				},
 				Children: []core.Node{
-					core.View{
-						// Style: core.Style{Padding: core.All(24), PaddingEnv: core.EnvAll(core.EnvSafeArea)},
+					core.Scroll{
 						Style: core.Style{
-							// FlexGrow:   1,
-							// Padding:    core.Symmetric(0, 10),
-							// PaddingEnv: core.EnvAll(core.EnvSafeArea),
-							// Gap:        16,
-							Height: core.Pct(100),
+							FlexShrink: core.Shrink(1),
+							Padding:    core.Symmetric(0, 10),
 						},
 						Children: []core.Node{
-							ui.TextView{Markdown: docs, Selectable: true, Plugins: rich.Plugins()},
+							core.View{
+								Style: core.Style{
+									AlignItems: core.AlignStart,
+									Direction:  core.Column,
+								},
+								Children: []core.Node{
+									ui.TextView{
+										Markdown: docs, Selectable: true,
+										Plugins: []textview.Plugin{formula.Plugin()},
+									},
+									diagram.View{Source: mmd},
+								},
+							},
 						},
 					},
 				},
