@@ -1,3 +1,5 @@
+//go:build !darwin
+
 package main
 
 import (
@@ -11,7 +13,7 @@ import (
 )
 
 func cameraPreview(cx *core.Scope, nav *base.Nav[string]) base.NavPage {
-	const thisF = "cameraPreview"
+	const thisF = "cameraPreview-darwin"
 	slog.Debug(thisF, "permissions", core.Permissions(), "stream-supported", camera.Supported(cx))
 	var (
 		did  camera.Device

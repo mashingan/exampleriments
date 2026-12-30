@@ -29,7 +29,7 @@ build:
 android: {permissions: [POST_NOTIFICATIONS, CAMERA, RECORD_AUDIO]}
 apple: {
   info: {
-    NSCameraUsageDescriptions
+    NSCameraUsageDescription: "let scan barcode"
   },
 
 }
